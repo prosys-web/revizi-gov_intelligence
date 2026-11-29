@@ -45,4 +45,14 @@ footer{color:#625B6D!important;border-top-color:#E2DCE8!important}
           <path d="M 283.047 9.0 H 494.0 C 365.269 77.85300000000001 218.798 145.66199999999998 103.81299999999999 250.0 C 95.45299999999997 193.14499999999998 153.481 114.34100000000001 190.409 79.082 L 218.10000000000002 55.38499999999999 L 249.31500000000005 31.687999999999988 L 283.047 9.0 Z" fill="#C89B4A"/>
         </g>
         <text x="211.24" y="86.97" font-family="Cormorant Garamond, serif" font-size="46" font-weight="700" letter-spacing="1" class="wordmark" fill="#C89B4A">REVIZI</text>
-      </svg><small>GOV INTELLIGENCE · INVESTIDORES ESTRATÉGICOS</small></div><a class="btn" href="index.html">← Central Executiva</a></header><main><div class="eyebrow">Painel GOV Intelligence · Investidores Estratégicos</div><h1>Radar PNCP e jornada integrada</h1><p class="lead">Radar com leitura de exportação do PNCP. Demais módulos da plataforma permanecem em estágio demonstrativo ou de desenvolvimento; não representam automação de compras ou decisões já homologadas.</p><div class="links"><a class="btn primary" href="../../index.html" target="_blank" rel="noopener">Abrir painel em tela inteira</a><a class="btn" href="mockup-investidores-estrategicos.html">Ver mockup da jornada</a></div><iframe class="viewer" title="REVIZI GOV Intelligence — Radar PNCP e módulos demonstrativos" loading="lazy" src="../../index.html"></iframe></main><footer>Fonte PNCP · exportação de dados · apresentação tecnológica</footer></body></html>
+      </svg><small>GOV INTELLIGENCE · INVESTIDORES ESTRATÉGICOS</small></div><a class="btn" href="index.html">← Central Executiva</a></header><main><div class="eyebrow">Painel GOV Intelligence · Investidores Estratégicos</div><h1>Radar PNCP e jornada integrada</h1><p class="lead">Radar com leitura de exportação do PNCP. Demais módulos da plataforma permanecem em estágio demonstrativo ou de desenvolvimento; não representam automação de compras ou decisões já homologadas.</p><div class="links"><a class="btn primary" href="../../index.html" target="_blank" rel="noopener">Abrir painel em tela inteira</a><a class="btn" href="mockup-investidores-estrategicos.html">Ver mockup da jornada</a></div><iframe class="viewer" title="REVIZI GOV Intelligence — Radar PNCP e módulos demonstrativos" loading="lazy" src="../../index.html"></iframe></main><footer>Fonte PNCP · exportação de dados · apresentação tecnológica</footer><script>
+/* Aplicação visual local ao painel compartilhado. Não altera dados, estado nem fonte PNCP. */
+document.querySelector('.viewer').addEventListener('load',function(){
+  try{
+    const doc=this.contentDocument;if(!doc||doc.getElementById('revizi-sic-theme'))return;
+    const style=doc.createElement('style');style.id='revizi-sic-theme';
+    style.textContent=':root{--navy:#090414;--navy2:#20172D;--gold:#C89B4A;--goldlight:#F3EFF8;--ice:#F5F4F7;--line:#E2DCE8;--text:#171124;--muted:#625B6D;--blue:#5415A3;--green:#18764E;--red:#B53D4C}';
+    doc.head.appendChild(style);
+  }catch(_e){/* visual opcional; conteúdo e navegação preservados */}
+});
+</script></body></html>
