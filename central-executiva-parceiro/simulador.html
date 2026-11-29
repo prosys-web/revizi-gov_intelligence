@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>REVIZI | Simulador Financeiro de Licitações V3.6</title>
+<title>REVIZI | Simulador Financeiro de Licitações V3.7</title>
 <style>
 :root{color-scheme:dark;--bg:#0e0b15;--panel:#191321;--panel2:#20172d;--line:#362743;--purple:#5415A3;--violet:#6b2ac7;--gold:#C89B4A;--txt:#f4f1f9;--sub:#655C70;--green:#18764E;--red:#B53D4C;--shadow:0 14px 35px rgba(0,0,0,.16)}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 88% 0%,#2e1750 0%,transparent 32%),var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.42}
@@ -46,7 +46,7 @@ tfoot td{color:#5415A3}
 @media print{header{background:#fff;border:1px solid #ddd}.tag{color:#555;background:#fff}.brand small{color:#444}}
 
 .tabs{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 18px}.tabs .button{flex:1;min-width:120px}.tabs .button[aria-selected=true]{background:#5415A3;color:#fff}.table-scroll{max-height:660px;overflow:auto}.table-scroll th{position:sticky;top:0;z-index:1}.controls{position:static;align-self:start}.budgetbox{margin-top:18px}.panel[hidden],section[hidden]{display:none!important}.note{line-height:1.6}.wide{break-inside:auto}@media print{.tabs,.buttons{display:none}.table-scroll{overflow:visible;max-height:none}.table-scroll th{position:static}.table-scroll table{font-size:8px}.wide{break-inside:auto}}  
-/* V3.6 — apresentação compacta, preservando identidade */
+/* V3.7 — apresentação compacta, preservando identidade */
 .layout{grid-template-columns:minmax(265px,310px) minmax(0,1fr)}
 .presentation-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .period-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
@@ -94,12 +94,12 @@ body.present th,body.present td{font-size:clamp(11px,1vw,14px);padding:6px}
           <path d="M 283.047 9.0 H 494.0 C 365.269 77.85300000000001 218.798 145.66199999999998 103.81299999999999 250.0 C 95.45299999999997 193.14499999999998 153.481 114.34100000000001 190.409 79.082 L 218.10000000000002 55.38499999999999 L 249.31500000000005 31.687999999999988 L 283.047 9.0 Z" fill="#C89B4A"/>
         </g>
         <text x="211.24" y="86.97" font-family="Cormorant Garamond, serif" font-size="46" font-weight="700" letter-spacing="1" class="wordmark" fill="#C89B4A">REVIZI</text>
-      </svg><small>INTELIGÊNCIA EM LICITAÇÕES</small></div><div class="tag">SIMULAÇÃO HIPOTÉTICA · V3.6 · 2026</div></header>
+      </svg><small>INTELIGÊNCIA EM LICITAÇÕES</small></div><div class="tag">SIMULAÇÃO HIPOTÉTICA · V3.7 · 2026</div></header>
 <div class="page-intro"><div class="eyebrow">GOV Decision / Viabilidade operacional</div><h1>Simulador financeiro — licitações públicas</h1><p>Dois cenários sincronizados · 24 meses · resultados por competência e caixa. Projeções hipotéticas, não promessas de retorno.</p></div>
-<div class="layout"><aside class="panel controls" aria-label="Premissas"><div class="section-title">Premissas comuns</div><div id="fields"></div><div class="field"><label for="receiptTiming">Disponibilidade do recebimento</label><select id="receiptTiming" style="width:100%;padding:8px;border:1px solid #d5c9df;border-radius:7px;background:#fff;color:#321b50"><option value="start">Reinvestir no mês do recebimento</option><option value="end">Somente no mês seguinte (prudencial)</option></select></div><details class="collapsed"><summary>Premissas tributárias de expansão</summary><div id="taxfields"></div><p class="hint">Até R$ 3,6 mi: Anexo I de referência. Acima: provisões totais editáveis, não alíquotas legais; exigem validação contábil por produto, UF, regime e calendário. Não há teto artificial de vendas.</p></details><details class="collapsed"><summary>Capital investido 2 e 3</summary><div id="rounds"></div><button class="button" id="example" type="button">Testar 3 × R$ 100 mil</button><p class="hint">Investimentos opcionais liberam capacidade; não integram o payback de estrutura. Se o mês 3º investimento anteceder o 2º, será usado o mês do 2º (ambos no mesmo mês). O quadro superior mostra o mês efetivo.</p></details><div class="separator"></div><div class="budget-overview"><span>Investimento estrutural · 6 parcelas</span><strong>R$ 164.700</strong><div class="budget-milestone"><span>Parcela 1 · M0 — implantação</span><b>R$ 27.200</b></div><div class="budget-milestone"><span>Parcelas 2 a 6 · M1 a M5</span><b>5 × R$ 27.500</b></div></div><details class="collapsed budgetbox"><summary>Composição das despesas</summary><div id="budget"></div></details><p class="hint">Seis parcelas no total. Custeio externo integral, sem compensação. Após M5, estrutura por conta da plataforma.</p><div class="buttons"><button class="button primary" id="export">Exportar CSV (2 cenários)</button><button class="button" id="reset">Restaurar</button><button class="button" id="print">Imprimir aba</button></div></aside>
+<div class="layout"><aside class="panel controls" aria-label="Premissas"><div class="section-title">Premissas comuns</div><div id="fields"></div><div class="field"><label for="receiptTiming">Disponibilidade do recebimento</label><select id="receiptTiming" style="width:100%;padding:8px;border:1px solid #d5c9df;border-radius:7px;background:#fff;color:#321b50"><option value="start">Reinvestir no mês do recebimento</option><option value="end">Somente no mês seguinte (prudencial)</option></select></div><details class="collapsed" open><summary>Comparativo de regimes tributários</summary><div class="field"><label for="taxMode">Regime fiscal · simulação</label><select id="taxMode" style="width:100%;padding:8px;border:1px solid #d5c9df;border-radius:7px;background:#fff;color:#321b50"><option value="auto">Auto · maior lucro comercial elegível</option><option value="simples">Simples Nacional (se elegível)</option><option value="presumido">Lucro Presumido</option><option value="real">Lucro Real (estimativo)</option></select></div><div id="taxfields"></div><p class="hint">Parâmetros comparativos com legislação de referência de 2026. M1 e M13 são início de exercícios fiscais hipotéticos. ICMS e créditos devem ser confirmados por UF/NCM. CBS/IBS de 2027 não estão apurados neste modelo.</p></details><details class="collapsed"><summary>Capital investido 2 e 3</summary><div id="rounds"></div><button class="button" id="example" type="button">Testar 3 × R$ 100 mil</button><p class="hint">Investimentos opcionais liberam capacidade; não integram o payback de estrutura. Se o mês 3º investimento anteceder o 2º, será usado o mês do 2º (ambos no mesmo mês). O quadro superior mostra o mês efetivo.</p></details><div class="separator"></div><div class="budget-overview"><span>Investimento estrutural · 6 parcelas</span><strong>R$ 164.700</strong><div class="budget-milestone"><span>Parcela 1 · M0 — implantação</span><b>R$ 27.200</b></div><div class="budget-milestone"><span>Parcelas 2 a 6 · M1 a M5</span><b>5 × R$ 27.500</b></div></div><details class="collapsed budgetbox"><summary>Composição das despesas</summary><div id="budget"></div></details><p class="hint">Seis parcelas no total. Custeio externo integral, sem compensação. Após M5, estrutura por conta da plataforma.</p><div class="buttons"><button class="button primary" id="export">Exportar CSV (2 cenários)</button><button class="button" id="reset">Restaurar</button><button class="button" id="print">Imprimir aba</button></div></aside>
 <main class="results"><nav class="tabs" role="tablist" aria-label="Visões financeiras"><button id="tab-general" role="tab" class="button primary" aria-controls="general">Visão geral</button><button id="tab-partner" role="tab" class="button" aria-controls="partner">Parceiro — 50%</button><button id="tab-platform" role="tab" class="button" aria-controls="platform">Plataforma</button></nav><div class="presentation-tools"><div class="period-tools"><label for="period">DRE e resumo</label><select id="period"><option value="12">12 meses</option><option value="24">24 meses</option></select><label for="scenario">Evolução mensal</label><select id="scenario"><option value="0">1 · Base</option><option value="1">2 · Otimista</option></select><select id="year" aria-label="Período mensal"><option value="1">M0–M12</option><option value="2">M13–M24</option></select></div><button class="button" id="expand" aria-pressed="false">Expandir apresentação</button></div><div id="capital-strip"></div><section id="general" role="tabpanel" aria-labelledby="tab-general"></section><section id="partner" role="tabpanel" aria-labelledby="tab-partner" hidden></section><section id="platform" role="tabpanel" aria-labelledby="tab-platform" hidden></section>
-<details class="panel wide limits"><summary>Critérios e limites da simulação</summary><p class="note">40 participações/mês fixas. Vitórias inteiras com sobra fracionária carregada; operações limitadas pelo caixa livre, reserva e provisão tributária. Compra e faturamento no mesmo mês. O controle de recebimento permite reinvestir no mês de recebimento (hipótese de disponibilidade antes das compras) ou somente no mês seguinte (prudencial). Fornecedor e custos diretos pagos no mês da venda; tributos pagos no mês seguinte. Referência do Anexo I para a faixa até R$ 3,6 milhões; RBT12 anterior proporcionalizada nos 12 primeiros meses, e receita do primeiro mês anualizada. A partir das faixas de R$ 3,6 mi e R$ 4,8 mi, aplicam-se provisões totais configuráveis de planejamento, sinalizadas pela maior referência anualizada/móvel incluindo o mês projetado, mantendo a faixa atingida. Não simulam desenquadramento legal, calendário fiscal, ICMS por NCM/UF, créditos ou transição CBS/IBS. Valores acima das faixas são hipóteses e exigem validação contábil. Não há trava artificial de faturamento. Participações comerciais realizadas e reinvestidas são valores econômicos já contidos no patrimônio operacional, não representam novos ingressos ou caixa disponível, e não são adicionadas ao lucro. Os saldos da REVIZI e do parceiro são posições gerenciais separadas, sujeitas às obrigações da operação. Despesas diretas são descontadas antes da divisão. O custeio inicial é financiado pelo parceiro fora do giro e deduzido somente do resultado individual dele. A plataforma recebe esse custeio e reconhece seus custos próprios, inclusive após M5. Nenhuma participação comercial é retirada: todo o resultado realizado permanece no caixa operacional, e os direitos econômicos são demonstrados separadamente. A plataforma precisa financiar seus custos externos após M5 com recursos próprios nesta hipótese. Payback econômico considera R$ 164.700 e a participação realizada do parceiro, sem retirada efetiva. Não contempla inadimplência, retenções, atrasos adicionais, garantias extraordinárias ou tributos sobre distribuição. Cenários e custos ainda não homologados em operação real.</p></details></main></div><div class="footer">REVIZI GOV Intelligence · Simulação V3.6 · 24 meses · HTML autônomo.</div></div><script>'use strict';
-const BUDGET=[["Aluguel e condomínio",0,2500],["Contabilidade",0,600],["Jurídico",0,1600],["IA / API",500,500],["PC",3600,0],["Notebooks",7000,0],["Operador de licitações",0,3600],["Comprador",0,5000],["Gestores",10000,10000],["IA — quatro posições",600,600],["Consultoria de tecnologia",0,1600],["Hospedagem",500,500],["Mesas e utensílios",5000,0],["Energia",0,1000]],PRESETS=[{"name":"Base","rates":[15,20,25,30],"margins":[20,25,28,30]},{"name":"Otimista","rates":[20,25,35,40],"margins":[20,28,35,38]}],DEFAULTS={"share":50,"capital":100000,"working":70,"receive":60,"variable":3,"giro2":0,"giro2Month":4,"giro3":0,"giro3Month":7,"ticket1":20000,"ticket2":30000,"taxTransition":15,"taxOutside":18,"receiptTiming":"start"},CONTROLS=[["share","Participação REVIZI (%)",0,100,1,"percent"],["capital","Capital investido 1",10000,500000,5000,"money"],["working","Capital utilizável (%)",30,100,5,"percent"],["receive","Prazo de recebimento",30,180,30,"days"],["variable","Logística e outros custos diretos (%)",0,15,0.5,"percent"],["ticket1","Ticket médio · M1–M3",5000,70000,1000,"money"],["ticket2","Ticket médio · M4–M24",5000,70000,1000,"money"],["giro2","Capital investido 2",0,1000000,5000,"money"],["giro2Month","Mês do investimento 2",3,24,1,"integer"],["giro3","Capital investido 3",0,1000000,5000,"money"],["giro3Month","Mês do investimento 3",3,24,1,"integer"],["taxTransition","Tributos totais estimados · faixa intermediária",5,35,0.5,"percent"],["taxOutside","Tributos totais estimados · acima de R$ 4,8 mi",5,40,0.5,"percent"]];
+<details class="panel wide limits"><summary>Critérios e limites da simulação</summary><p class="note">40 participações/mês fixas. Vitórias inteiras com sobra fracionária carregada; operações limitadas pelo caixa livre, reserva e provisão tributária. Compra e faturamento no mesmo mês. O controle de recebimento permite reinvestir no mês de recebimento (hipótese de disponibilidade antes das compras) ou somente no mês seguinte (prudencial). Fornecedor e custos diretos pagos no mês da venda; tributos pagos no mês seguinte. Referência do Anexo I para a faixa até R$ 3,6 milhões; RBT12 anterior proporcionalizada nos 12 primeiros meses, e receita do primeiro mês anualizada. A partir das faixas de R$ 3,6 mi e R$ 4,8 mi, aplicam-se provisões totais configuráveis de planejamento, sinalizadas pela maior referência anualizada/móvel incluindo o mês projetado, mantendo a faixa atingida. Não simulam desenquadramento legal, calendário fiscal, ICMS por NCM/UF, créditos ou transição CBS/IBS. Valores acima das faixas são hipóteses e exigem validação contábil. Não há trava artificial de faturamento. Participações comerciais realizadas e reinvestidas são valores econômicos já contidos no patrimônio operacional, não representam novos ingressos ou caixa disponível, e não são adicionadas ao lucro. Os saldos da REVIZI e do parceiro são posições gerenciais separadas, sujeitas às obrigações da operação. Despesas diretas são descontadas antes da divisão. O custeio inicial é financiado pelo parceiro fora do giro e deduzido somente do resultado individual dele. A plataforma recebe esse custeio e reconhece seus custos próprios, inclusive após M5. Nenhuma participação comercial é retirada: todo o resultado realizado permanece no caixa operacional, e os direitos econômicos são demonstrados separadamente. A plataforma precisa financiar seus custos externos após M5 com recursos próprios nesta hipótese. Payback econômico considera R$ 164.700 e a participação realizada do parceiro, sem retirada efetiva. Não contempla inadimplência, retenções, atrasos adicionais, garantias extraordinárias ou tributos sobre distribuição. Cenários e custos ainda não homologados em operação real.</p></details></main></div><div class="footer">REVIZI GOV Intelligence · Simulação V3.7 · 24 meses · HTML autônomo.</div></div><script>'use strict';
+const BUDGET=[["Aluguel e condomínio",0,2500],["Contabilidade",0,600],["Jurídico",0,1600],["IA / API",500,500],["PC",3600,0],["Notebooks",7000,0],["Operador de licitações",0,3600],["Comprador",0,5000],["Gestores",10000,10000],["IA — quatro posições",600,600],["Consultoria de tecnologia",0,1600],["Hospedagem",500,500],["Mesas e utensílios",5000,0],["Energia",0,1000]],PRESETS=[{"name":"Base","rates":[15,20,25,30],"margins":[20,25,28,30]},{"name":"Otimista","rates":[20,25,35,40],"margins":[20,28,35,38]}],DEFAULTS={"share":50,"capital":100000,"working":70,"receive":60,"variable":3,"giro2":0,"giro2Month":4,"giro3":0,"giro3Month":7,"ticket1":20000,"ticket2":30000,"icmsNet":7,"pisCredit":70,"taxMode":"auto","receiptTiming":"start"},CONTROLS=[["share","Participação REVIZI (%)",0,100,1,"percent"],["capital","Capital investido 1",10000,500000,5000,"money"],["working","Capital utilizável (%)",30,100,5,"percent"],["receive","Prazo de recebimento",30,180,30,"days"],["variable","Logística e outros custos diretos (%)",0,15,0.5,"percent"],["ticket1","Ticket médio · M1–M3",5000,70000,1000,"money"],["ticket2","Ticket médio · M4–M24",5000,70000,1000,"money"],["giro2","Capital investido 2",0,1000000,5000,"money"],["giro2Month","Mês do investimento 2",3,24,1,"integer"],["giro3","Capital investido 3",0,1000000,5000,"money"],["giro3Month","Mês do investimento 3",3,24,1,"integer"],["icmsNet","ICMS líquido estimado fora do DAS (%)",0,22,0.5,"percent"],["pisCredit","Compras com créditos de PIS/Cofins no Lucro Real (%)",0,100,5,"percent"]];
 const app=(function program(){
  const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
  const number=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
@@ -109,13 +109,17 @@ const app=(function program(){
  const sum=(xs,k)=>xs.reduce((s,x)=>s+(x[k]||0),0);
  function taxRate(annual){if(annual<=0)return .04;const b=BRACKETS.find(x=>annual<=x[0])||BRACKETS[4];return Math.max(0,(annual*b[1]-b[2])/annual)}
  // Tax bands are planning proxies, not statutory transition dates. Above the first band, total effective rates are explicit inputs.
- function calculate(p,s){
-   let cash=0,capital=0,carry=0,accPartner=0,accEarned=0,accPlatform=0,platformCash=0,accSupport=entry,band=0,accCommercial=0,accReal=0;
+ const REGIMES=['simples','presumido','real'],REGIME_NAME={simples:'Simples Nacional',presumido:'Lucro Presumido',real:'Lucro Real (estim.)'};
+ const positive=x=>Math.max(0,x);
+ function run(p,s,path){
+   let cash=0,capital=0,carry=0,accPartner=0,accEarned=0,accPlatform=0,platformCash=0,accSupport=entry,accCommercial=0,accReal=0;
    const delay=s.receive/30,rows=[],sameMonth=s.receiptTiming==='start';
    const m0={month:0,support:entry,structure:entry,platformIn:entry,platformProfit:0,platformCashProfit:0,platformAccum:0,platformCash:0};
-   const higherRate=b=>b===1?s.taxTransition/100:s.taxOutside/100;
-   const tierOf=v=>v>4800000+.01?2:v>3600000+.01?1:0;
+   let disqualify=null;
    for(let m=1;m<=24;m++){
+     const yi=m<=12?0:1,regime=path[yi],yearStart=yi*12,quarterStart=Math.floor((m-1)/3)*3;
+     const yearRows=rows.slice(yearStart),quarterRows=rows.slice(quarterStart);
+     const priorYearRevenue=yi===1?sum(rows.slice(0,12),'sales'):0,yearRevenue=sum(yearRows,'sales');
      const stage=m===1?0:m<=3?1:m<=6?2:3,margin=p.margins[stage],rate=p.rates[stage],ticket=m<=3?s.ticket1:s.ticket2;
      const aporte=(m===1?s.capital:0)+(m===s.giro2Month?s.giro2:0)+(m===Math.max(s.giro2>0?s.giro2Month:0,s.giro3Month)?s.giro3:0);
      const opening=cash;capital+=aporte;cash+=aporte;
@@ -123,33 +127,66 @@ const app=(function program(){
      const cohort=m>delay?rows[m-delay-1]:null,received=cohort?cohort.sales:0;
      cash-=taxPaid;if(sameMonth)cash+=received;
      carry+=40*rate/100;const demand=Math.floor(carry+1e-8);carry-=demand;
-     const prevSales=sum(rows.slice(-11),'sales');
-     const baseAnnual=m===1?0:m<=12?sum(rows,'sales')*12/(m-1):sum(rows.slice(-12),'sales');
+     const rbt12=m===1?0:m<=12?sum(rows,'sales')*12/(m-1):sum(rows.slice(-12),'sales');
+     const priorPres=sum(quarterRows,'presBase'),priorReal=sum(quarterRows,'realTaxBase');
+     const icmsOutside=priorYearRevenue>3600000+.01||yearRevenue>4320000+.01;
      function order(n){
        const sales=n*ticket,cogs=sales*(1-margin/100),gross=sales-cogs,variable=sales*s.variable/100;
-       const annual=m===1?sales*12:baseAnnual,projected=(prevSales+sales)*(m<12?12/m:1);
-       const taxBand=Math.max(band,tierOf(Math.max(annual,projected)));
-       const effectiveRate=taxBand?higherRate(taxBand):taxRate(annual);
-       const tax=sales*effectiveRate,net=gross-variable-tax,platform=net*s.share/100,partner=net-platform;
-       return {sales,cogs,gross,variable,tax,net,platform,partner,projected,annual,taxBand,effectiveRate};
+       const icms=sales*s.icmsNet/100,credits=cogs*s.pisCredit/100,excess=positive(yearRevenue+sales-5000000)-positive(yearRevenue-5000000);
+       let tax=0,presBase=0,realTaxBase=0,taxDescription='',taxBreakdown={};
+       if(regime==='simples'){
+         const rb=Math.max(1,Math.min(4800000,m===1?sales*12:rbt12));
+         const eff=taxRate(rb),icmsFraction=rb<=360000?.34:rb<=3600000?.335:0;
+         const das=eff*(icmsOutside?1-icmsFraction:1)*sales;
+         tax=das+(icmsOutside?icms:0);
+         taxBreakdown={das,icms:icmsOutside?icms:0};
+         taxDescription=icmsOutside?'DAS ajustado + ICMS líquido':'DAS Anexo I';
+       }else if(regime==='presumido'){
+         presBase=.08*sales+.008*excess;
+         const irpj=.15*presBase+.10*(positive(priorPres+presBase-60000)-positive(priorPres-60000));
+         const csll=.09*(.12*sales+.012*excess),pisCofins=.0365*sales;
+         tax=irpj+csll+pisCofins+icms;
+         taxBreakdown={irpj,csll,pisCofins,icms};
+         taxDescription='IRPJ, CSLL, PIS/Cofins e ICMS líq.';
+       }else{
+         const pisCofins=positive(.0925*(sales-credits));
+         realTaxBase=gross-variable-pisCofins-icms;
+         const irpj=.15*(positive(priorReal+realTaxBase)-positive(priorReal))+.10*(positive(priorReal+realTaxBase-60000)-positive(priorReal-60000));
+         const csll=.09*(positive(priorReal+realTaxBase)-positive(priorReal));
+         tax=irpj+csll+pisCofins+icms;
+         taxBreakdown={irpj,csll,pisCofins,icms};
+         taxDescription='IRPJ, CSLL, PIS/Cofins c/créditos e ICMS líq.';
+       }
+       const net=gross-variable-tax,platform=net*s.share/100,partner=net-platform;
+       return {sales,cogs,gross,variable,tax,net,platform,partner,presBase,realTaxBase,effectiveRate:sales?tax/sales:0,taxDescription,taxBreakdown,rbt12,yearGrossProjected:yearRevenue+sales};
      }
      let wins=demand;while(wins>0){const q=order(wins);if(cash-q.cogs-q.variable-q.tax>=reserve-.00001)break;wins--}
-     const q=order(wins);band=q.taxBand;
-     const payments=q.cogs+q.variable+taxPaid;
+     const q=order(wins),payments=q.cogs+q.variable+taxPaid;
      cash-=q.cogs+q.variable;if(!sameMonth)cash+=received;
      const partnerReal=cohort?cohort.partner:0,platformReal=cohort?cohort.platform:0;
      accPartner+=partnerReal;accEarned+=q.partner;accCommercial+=q.net;accReal+=partnerReal+platformReal;
      const support=m<=5?monthly:0,structure=monthly;accSupport+=support;
      const platformIn=support+platformReal,platformProfit=support+q.platform-structure,platformCashProfit=platformIn-structure;
      accPlatform+=platformProfit;platformCash+=platformCashProfit;
-     const receivables=sum(rows.filter(x=>x.month+delay>m),'sales')+q.sales;
-     const workingEquity=cash+receivables-q.tax;
-     const partnerEconomic=accEarned-accSupport,partnerBalance=accPartner-target;
-     const accRealPartnerPlatform=accReal-accPartner;
-     rows.push({...q,month:m,margin,rate,ticket,demand,wins,blockedCash:demand-wins,aporte,capital,reserve,opening,taxPaid,payments,received,partnerReal,platformReal,cash,receivables,workingEquity,accPartner,accEarned,support,accSupport,structure,platformIn,platformProfit,platformCashProfit,platformAccum:accPlatform,platformCash,partnerNet:q.partner-support,partnerEconomic,partnerBalance,accCommercial,accReal,accRealPartnerPlatform,partnerMargin:q.sales?q.partner/q.sales*100:0});
+     const receivables=sum(rows.filter(x=>x.month+delay>m),'sales')+q.sales,workingEquity=cash+receivables-q.tax;
+     const partnerEconomic=accEarned-accSupport,partnerBalance=accPartner-target,accRealPartnerPlatform=accReal-accPartner;
+     if(regime==='simples'&&yearRevenue>5760000+.01&&!disqualify)disqualify='Ultrapassagem de 20% do limite do Simples antes de M'+m;
+     rows.push({...q,regime,month:m,year:yi+1,margin,rate,ticket,demand,wins,blockedCash:demand-wins,aporte,capital,reserve,opening,taxPaid,payments,received,partnerReal,platformReal,cash,receivables,workingEquity,accPartner,accEarned,support,accSupport,structure,platformIn,platformProfit,platformCashProfit,platformAccum:accPlatform,platformCash,partnerNet:q.partner-support,partnerEconomic,partnerBalance,accCommercial,accReal,accRealPartnerPlatform,partnerMargin:q.sales?q.partner/q.sales*100:0,yearGross:yearRevenue+q.sales});
    }
+   const y1=sum(rows.slice(0,12),'sales'),y2=sum(rows.slice(12),'sales');
+   if(path[1]==='simples'&&y1>4800000+.01)disqualify='Simples inelegível no ano 2 pelo faturamento do ano 1';
    const payback=rows.find(x=>x.partnerBalance>=-.005)?.month||null;
-   return {p,rows,m0,payback,capital,year1:rows.slice(0,12),last:rows[23]};
+   return {p,rows,m0,payback,capital,year1:rows.slice(0,12),last:rows[23],path,disqualify,annualSales:[y1,y2],annualTax:[sum(rows.slice(0,12),'tax'),sum(rows.slice(12),'tax')],netProfit:sum(rows,'net'),taxTotal:sum(rows,'tax')};
+ }
+ function calculate(p,s){
+   const paths=s.taxMode==='auto'?REGIMES.flatMap(r=>REGIMES.map(q=>[r,q])):[[s.taxMode,s.taxMode]];
+   const candidates=paths.map(path=>run(p,s,path));
+   let valid=candidates.filter(x=>!x.disqualify);
+   if(!valid.length){const fallback=run(p,s,['presumido','presumido']);fallback.warning='Simples solicitado inelegível: exibido Lucro Presumido estimativo.';valid=[fallback]}
+   valid.sort((a,b)=>b.netProfit-a.netProfit||a.taxTotal-b.taxTotal);
+   const chosen=valid[0];
+   chosen.comparison=(s.taxMode==='auto'?valid:candidates).map(x=>({path:x.path,valid:!x.disqualify,net:x.netProfit,tax:x.taxTotal,annualSales:x.annualSales,disqualify:x.disqualify})).sort((a,b)=>b.net-a.net);
+   return chosen;
  }
  const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const el=id=>document.getElementById(id);
@@ -220,7 +257,7 @@ const app=(function program(){
  }
  function exportCSV(){
    const csv=csvRows().map(row=>row.map(v=>'"'+(typeof v==='number'?v.toFixed(2).replace('.',','):String(v).replaceAll('"','""'))+'"').join(';')).join('\r\n');
-   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='REVIZI_dois_cenarios_24_meses_V3.6.csv';a.click();URL.revokeObjectURL(a.href);
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='REVIZI_dois_cenarios_24_meses_V3.7.csv';a.click();URL.revokeObjectURL(a.href);
  }
  function init(){
    el('budget').innerHTML=table(['Despesa','M0','M1–M5 / mês'],[...BUDGET.map(x=>[x[0],fmt(x[1]),fmt(x[2])]),['TOTAL',fmt(entry),fmt(monthly)]])+'<p class="note">Valores fixos neste exercício. A estrutura recorrente continua após M5; não inclui abertura, caução ou encargos não identificados no levantamento.</p>';
@@ -230,8 +267,8 @@ const app=(function program(){
     el(id).addEventListener('input',e=>{settings[id]=Number(e.target.value);el('o-'+id).textContent=disp(d,settings[id]);render()});
    }
    for(const id of ['general','partner','platform'])el('tab-'+id).addEventListener('click',()=>setTab(id));
-   el('receiptTiming').value=settings.receiptTiming;el('receiptTiming').addEventListener('change',e=>{settings.receiptTiming=e.target.value;render()});
-   function syncInputs(){for(const d of CONTROLS){el(d[0]).value=settings[d[0]];el('o-'+d[0]).textContent=disp(d,settings[d[0]])}el('receiptTiming').value=settings.receiptTiming;render()}
+   el('receiptTiming').value=settings.receiptTiming;el('receiptTiming').addEventListener('change',e=>{settings.receiptTiming=e.target.value;render()});el('taxMode').value=settings.taxMode;el('taxMode').addEventListener('change',e=>{settings.taxMode=e.target.value;render()});
+   function syncInputs(){for(const d of CONTROLS){el(d[0]).value=settings[d[0]];el('o-'+d[0]).textContent=disp(d,settings[d[0]])}el('receiptTiming').value=settings.receiptTiming;el('taxMode').value=settings.taxMode;render()}
    el('reset').addEventListener('click',()=>{settings={...DEFAULTS};syncInputs()});
    el('example').addEventListener('click',()=>{settings={...settings,capital:100000,giro2:100000,giro2Month:4,giro3:100000,giro3Month:6};syncInputs()});
    el('period').addEventListener('change',e=>{horizon=Number(e.target.value);render()});
