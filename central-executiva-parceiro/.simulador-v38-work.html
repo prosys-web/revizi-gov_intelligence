@@ -222,13 +222,51 @@ const app=(function program(){
  }
  function setTab(t){currentTab=t;for(const id of ['general','partner','platform']){el(id).hidden=id!==t;el('tab-'+id).setAttribute('aria-selected',String(id===t));el('tab-'+id).className='button '+(id===t?'primary':'')}}
  function csvRows(){
-   const heads=['Cenário','Mês','Regime ano 1','Regime ano 2','Regime aplicado','Participações','Taxa de vitória (%)','Vitórias potenciais','Vitórias','Bloqueios por caixa','Ticket','Receita','Margem bruta (%)','Mercadorias','Tributos provisionados','Carga efetiva (%)','ICMS líquido externo (%)','Crédito compras PIS/Cofins (%)','RBT12 referencial','Receita acumulada no exercício','Custos diretos','Lucro comercial','Capital investido no mês','Capital investido acumulado','Caixa inicial','Pagamentos operacionais','Recebimentos','Contas a receber','Caixa final','Tributos a pagar','Patrimônio operacional estimado','Participação parceiro competência','Custeio parceiro','Resultado parceiro competência','Resultado parceiro competência acumulado','Participação parceiro realizada','Participação parceiro acumulada','Saldo payback','Participação REVIZI competência','Participação REVIZI realizada retida','Custeio recebido plataforma','Custo estrutura plataforma','Resultado plataforma competência','Resultado plataforma realizado','Resultado plataforma acumulado','Momento do reinvestimento','Participações econômicas reinvestidas','Participação REVIZI reinvestida'];
-   const list=[heads];
+   const fields=[
+     ['Cenário',(x,z)=>z.p.name],['Mês',x=>x.month],
+     ['Fase tributária',x=>x.taxBasis??'M0'],
+     ['Alíquota efetiva mensal (%)',x=>(x.effectiveRate??0)*100],
+     ['Alíquota congelada M9–M24 (%)',(x,z)=>z.frozenRate*100],
+     ['Mês de referência da alíquota mínima',(x,z)=>z.frozenRateMonth?'M'+z.frozenRateMonth:'Sem vendas até M8'],
+     ['Participações',x=>x.month?40:0],['Taxa de vitória (%)',x=>x.rate??0],
+     ['Vitórias potenciais',x=>x.demand??0],['Licitações conquistadas',x=>x.wins??0],
+     ['Não conquistadas por falta de caixa',x=>x.blockedCash??0],
+     ['Ticket médio',x=>x.ticket??0],['Faturamento',x=>x.sales??0],
+     ['Margem bruta (%)',x=>x.margin??0],
+     ['Custo mercadorias',x=>x.cogs??0],['Tributos estimados',x=>x.tax??0],
+     ['RBT12 referencial M1–M8',x=>x.rbt12??0],
+     ['Receita no exercício',x=>x.yearGross??0],['Custos diretos',x=>x.variable??0],
+     ['Lucro comercial',x=>x.net??0],['Capital investido no mês',x=>x.aporte??0],
+     ['Capital investido acumulado',x=>x.capital??0],['Caixa inicial',x=>x.opening??0],
+     ['Pagamentos operacionais',x=>x.payments??0],['Recebimentos',x=>x.received??0],
+     ['Contas a receber',x=>x.receivables??0],['Caixa final',x=>x.cash??0],
+     ['Tributos a pagar',x=>x.tax??0],
+     ['Patrimônio operacional estimado',x=>x.workingEquity??0],
+     ['Participação parceiro competência',x=>x.partner??0],
+     ['Custeio parceiro',x=>x.support??0],
+     ['Resultado parceiro no mês',x=>x.partnerNet??0],
+     ['Resultado parceiro competência acumulado',x=>x.partnerEconomic??0],
+     ['Participação parceiro recebida',x=>x.partnerReal??0],
+     ['Participação parceiro reinvestida acumulada',x=>x.accPartner??0],
+     ['Saldo do payback',x=>x.partnerBalance??-target],
+     ['Participação REVIZI competência',x=>x.platform??0],
+     ['Participação REVIZI recebida',x=>x.platformReal??0],
+     ['Custeio recebido pela plataforma',x=>x.support??0],
+     ['Custo estrutura plataforma',x=>x.structure??0],
+     ['Resultado plataforma competência',x=>x.platformProfit??0],
+     ['Resultado plataforma realizado',x=>x.platformCashProfit??0],
+     ['Resultado plataforma acumulado',x=>x.platformCash??0],
+     ['Reinvestimento no recebimento',()=>settings.receiptTiming],
+     ['Participações reinvestidas total',x=>x.accReal??0],
+     ['Participação REVIZI reinvestida',x=>x.accRealPartnerPlatform??0],
+     ['Nota tributária',x=>x.month===0||x.month===24?TAX_NOTE:'']
+   ];
+   const out=[fields.map(([label])=>label)];
    for(const z of data){
-     list.push([z.p.name,0,z.path[0],z.path[1],'—',0,0,0,0,0,0,0,0,0,0,0,settings.icmsNet,settings.pisCredit,0,0,0,0,0,0,0,0,0,0,0,0,0,0,entry,-entry,-entry,0,0,-target,0,0,entry,entry,0,0,0,settings.receiptTiming,0,0]);
-     for(const x of z.rows)list.push([z.p.name,x.month,z.path[0],z.path[1],x.regime,40,x.rate,x.demand,x.wins,x.blockedCash,x.ticket,x.sales,x.margin,x.cogs,x.tax,x.effectiveRate*100,settings.icmsNet,settings.pisCredit,x.rbt12,x.yearGross,x.variable,x.net,x.aporte,x.capital,x.opening,x.payments,x.received,x.receivables,x.cash,x.tax,x.workingEquity,x.partner,x.support,x.partnerNet,x.partnerEconomic,x.partnerReal,x.accPartner,x.partnerBalance,x.platform,x.platformReal,x.support,x.structure,x.platformProfit,x.platformCashProfit,x.platformCash,settings.receiptTiming,x.accReal,x.accRealPartnerPlatform]);
+     const zero={month:0,support:entry,structure:entry,partnerNet:-entry,partnerEconomic:-entry,partnerBalance:-target};
+     for(const x of [zero,...z.rows])out.push(fields.map(([,fn])=>fn(x,z)));
    }
-   return list;
+   return out;
  }
  function exportCSV(){
    const csv=csvRows().map(row=>row.map(v=>'"'+(typeof v==='number'?v.toFixed(2).replace('.',','):String(v).replaceAll('"','""'))+'"').join(';')).join('\r\n');
