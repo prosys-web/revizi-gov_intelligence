@@ -1,3 +1,35 @@
+# REVIZI GOV Intelligence · Centrais Executivas organizadas
+
+**Estrutura oficial de apresentação a partir de 29/11/2026**
+
+| Modalidade | Central | Apresentação | Simulador | GOV Intelligence | Mockup |
+|---|---|---|---|---|---|
+| Parceiros SIC · 50% / 50% | [Central SIC](sic/index.html) | [Apresentação SIC](sic/apresentacao-parceiros-sic.html) | [Simulador SIC](sic/simulador-parceiros-sic.html) | [Painel SIC](sic/revizi-gov-parceiros-sic.html) | [Mockup SIC](sic/mockup-parceiros-sic.html) |
+| Investidores Estratégicos · 40% / 60% | [Central Estratégicos](investidores-estrategicos/index.html) | [Apresentação Estratégicos](investidores-estrategicos/apresentacao-investidores-estrategicos.html) | [Simulador Estratégicos](investidores-estrategicos/simulador-investidores-estrategicos.html) | [Painel Estratégicos](investidores-estrategicos/revizi-gov-investidores-estrategicos.html) | [Mockup Estratégicos](investidores-estrategicos/mockup-investidores-estrategicos.html) |
+
+## Regras de cada modalidade
+
+- **Parceiros SIC:** 50% do resultado comercial líquido para o parceiro e 50% para a REVIZI; custeio de implantação e estrutura conforme simulador SIC original.
+- **Investidores Estratégicos:** 40% do resultado comercial líquido para investidores e 60% para REVIZI; toda a estrutura operacional, implantação e equipe são custos exclusivos da REVIZI.
+- Em ambos: mercadorias, logística, custos comerciais diretos e tributação são deduzidos **antes** do rateio.
+- As novas apresentações contêm **oito telas técnico-comerciais independentes**, com status de funcionalidades demonstradas, em desenvolvimento e planejadas. Não prometem implantação em data fixa nem alegam exclusividade comercial comprovada.
+
+## Operação tecnológica e fonte de dados
+
+- O **Radar PNCP operacional canônico** continua em `/index.html` **na raiz do repositório**, lendo `/data/radar_pncp.json`. Essa exportação não equivale a atualização em tempo real.
+- As páginas `revizi-gov-*.html` das duas Centrais são acessos identificados ao **mesmo painel canônico**, por incorporação de sua página. Não foram criados dois motores PNCP nem dois conjuntos de dados.
+- Os mockups continuam ilustrativos, sem integração efetiva a motores documentais, sourcing ou portais de lances.
+- As simulações são financeiras/gerenciais, condicionadas às premissas; o cenário fiscal congelado não é apuração fiscal regulamentar.
+- A pasta `data/` anteriormente existente dentro de `central-executiva-parceiro/` está preservada como **legado**, sem alterações. Não confundir com o `/data/` da raiz do repositório.
+
+## Compatibilidade
+
+Os antigos caminhos `index.html`, `simulador.html`, `mockup.html` e `investidores-estrategicos.html` dentro deste diretório são **redirecionadores** para os arquivos identificados nas duas novas pastas. Não devem receber futuras modificações dos módulos. O conteúdo pré-reorganização permanece disponível no histórico Git.
+
+---
+
+## Histórico da central original (referência arquivada)
+
 # REVIZI — Central Executiva para Parceiro Financeiro (V0.4)
 
 **Material demonstrativo | 27/11/2026 | ambiente separado do GOV Intelligence operacional**
