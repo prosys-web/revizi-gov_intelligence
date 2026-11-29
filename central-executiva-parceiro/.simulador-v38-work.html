@@ -108,18 +108,13 @@ const app=(function program(){
  const BRACKETS=[[180000,.04,0],[360000,.073,5940],[720000,.095,13860],[1800000,.107,22500],[3600000,.143,87300],[4800000,.19,378000]];
  const sum=(xs,k)=>xs.reduce((s,x)=>s+(x[k]||0),0);
  function taxRate(annual){if(annual<=0)return .04;const b=BRACKETS.find(x=>annual<=x[0])||BRACKETS[5];return Math.max(0,(annual*b[1]-b[2])/annual)}
- // Tax bands are planning proxies, not statutory transition dates. Above the first band, total effective rates are explicit inputs.
- const REGIMES=['simples','presumido','real'],REGIME_NAME={simples:'Simples Nacional',presumido:'Lucro Presumido',real:'Lucro Real (estim.)'};
- const positive=x=>Math.max(0,x);
- function run(p,s,path){
+ const TAX_NOTE='Carga tributária projetada, congelada a partir do M9 pela menor alíquota efetiva do Simples Nacional observada até o M8. Referência gerencial sujeita à revisão contábil e às mudanças tributárias previstas a partir de 2027.';
+ function calculate(p,s){
    let cash=0,capital=0,carry=0,accPartner=0,accEarned=0,accPlatform=0,platformCash=0,accSupport=entry,accCommercial=0,accReal=0;
    const delay=s.receive/30,rows=[],sameMonth=s.receiptTiming==='start';
    const m0={month:0,support:entry,structure:entry,platformIn:entry,platformProfit:0,platformCashProfit:0,platformAccum:0,platformCash:0};
-   let disqualify=null;
+   let minRate=Infinity,minRateMonth=null;
    for(let m=1;m<=24;m++){
-     const yi=m<=12?0:1,regime=path[yi],yearStart=yi*12,quarterStart=Math.floor((m-1)/3)*3;
-     const yearRows=rows.slice(yearStart),quarterRows=rows.slice(quarterStart);
-     const priorYearRevenue=yi===1?sum(rows.slice(0,12),'sales'):0,yearRevenue=sum(yearRows,'sales');
      const stage=m===1?0:m<=3?1:m<=6?2:3,margin=p.margins[stage],rate=p.rates[stage],ticket=m<=3?s.ticket1:s.ticket2;
      const aporte=(m===1?s.capital:0)+(m===s.giro2Month?s.giro2:0)+(m===Math.max(s.giro2>0?s.giro2Month:0,s.giro3Month)?s.giro3:0);
      const opening=cash;capital+=aporte;cash+=aporte;
@@ -128,41 +123,32 @@ const app=(function program(){
      cash-=taxPaid;if(sameMonth)cash+=received;
      carry+=40*rate/100;const demand=Math.floor(carry+1e-8);carry-=demand;
      const rbt12=m===1?0:m<=12?sum(rows,'sales')*12/(m-1):sum(rows.slice(-12),'sales');
-     const priorPres=sum(quarterRows,'presBase'),priorReal=sum(quarterRows,'realTaxBase'),priorQuarterGross=sum(quarterRows,'sales');
+     const priorYearRevenue=m>12?sum(rows.slice(0,12),'sales'):0,yearRevenue=sum(rows.slice(m<=12?0:12),'sales');
      const icmsOutside=priorYearRevenue>3600000+.01||yearRevenue>4320000+.01;
      function order(n){
        const sales=n*ticket,cogs=sales*(1-margin/100),gross=sales-cogs,variable=sales*s.variable/100;
-       const icms=sales*s.icmsNet/100,credits=cogs*s.pisCredit/100,excess=positive(priorQuarterGross+sales-1250000)-positive(priorQuarterGross-1250000);
-       let tax=0,presBase=0,realTaxBase=0,taxDescription='',taxBreakdown={};
-       if(regime==='simples'){
+       let effectiveRate=0,tax=0,taxDescription='',taxBasis='';
+       if(m<=8){
          const rb=Math.max(1,Math.min(4800000,m===1?sales*12:rbt12));
          const eff=taxRate(rb),icmsFraction=rb<=360000?.34:rb<=3600000?.335:0;
          const specialICMS=rb>3600000&&!icmsOutside?Math.max(0,(.143-87300/rb)*.335)*sales:0;
          const das=eff*(icmsOutside?1-icmsFraction:1)*sales+specialICMS;
-         tax=das+(icmsOutside?icms:0);
-         taxBreakdown={das,icms:icmsOutside?icms:0};
-         taxDescription=icmsOutside?'DAS ajustado + ICMS líquido':'DAS Anexo I';
-       }else if(regime==='presumido'){
-         presBase=.08*sales+.008*excess;
-         const irpj=.15*presBase+.10*(positive(priorPres+presBase-60000)-positive(priorPres-60000));
-         const csll=.09*(.12*sales+.012*excess),pisCofins=.0365*sales;
-         tax=irpj+csll+pisCofins+icms;
-         taxBreakdown={irpj,csll,pisCofins,icms};
-         taxDescription='IRPJ, CSLL, PIS/Cofins e ICMS líq.';
+         tax=das+(icmsOutside?sales*.07:0);
+         effectiveRate=sales?tax/sales:0;
+         taxDescription='Simples Anexo I (referência simulada)';
+         taxBasis='Referência M1–M8';
        }else{
-         const pisCofins=positive(.0925*(sales-credits));
-         realTaxBase=gross-variable-pisCofins-icms;
-         const irpj=.15*(positive(priorReal+realTaxBase)-positive(priorReal))+.10*(positive(priorReal+realTaxBase-60000)-positive(priorReal-60000));
-         const csll=.09*(positive(priorReal+realTaxBase)-positive(priorReal));
-         tax=irpj+csll+pisCofins+icms;
-         taxBreakdown={irpj,csll,pisCofins,icms};
-         taxDescription='IRPJ, CSLL, PIS/Cofins c/créditos e ICMS líq.';
+         effectiveRate=Number.isFinite(minRate)?minRate:.04;
+         tax=sales*effectiveRate;
+         taxDescription='Menor alíquota efetiva histórica simulada, congelada';
+         taxBasis='Congelada M9–M24';
        }
        const net=gross-variable-tax,platform=net*s.share/100,partner=net-platform;
-       return {sales,cogs,gross,variable,tax,net,platform,partner,presBase,realTaxBase,effectiveRate:sales?tax/sales:0,taxDescription,taxBreakdown,rbt12,yearGrossProjected:yearRevenue+sales};
+       return {sales,cogs,gross,variable,tax,net,platform,partner,effectiveRate,taxDescription,taxBasis,rbt12,yearGross:yearRevenue+sales};
      }
      let wins=demand;while(wins>0){const q=order(wins);if(cash-q.cogs-q.variable-q.tax>=reserve-.00001)break;wins--}
      const q=order(wins),payments=q.cogs+q.variable+taxPaid;
+     if(m<=8&&q.sales>0&&q.effectiveRate<minRate-1e-12){minRate=q.effectiveRate;minRateMonth=m}
      cash-=q.cogs+q.variable;if(!sameMonth)cash+=received;
      const partnerReal=cohort?cohort.partner:0,platformReal=cohort?cohort.platform:0;
      accPartner+=partnerReal;accEarned+=q.partner;accCommercial+=q.net;accReal+=partnerReal+platformReal;
@@ -171,23 +157,11 @@ const app=(function program(){
      accPlatform+=platformProfit;platformCash+=platformCashProfit;
      const receivables=sum(rows.filter(x=>x.month+delay>m),'sales')+q.sales,workingEquity=cash+receivables-q.tax;
      const partnerEconomic=accEarned-accSupport,partnerBalance=accPartner-target,accRealPartnerPlatform=accReal-accPartner;
-     if(regime==='simples'&&yearRevenue>5760000+.01&&!disqualify)disqualify='Ultrapassagem de 20% do limite do Simples antes de M'+m;
-     rows.push({...q,regime,month:m,year:yi+1,margin,rate,ticket,demand,wins,blockedCash:demand-wins,aporte,capital,reserve,opening,taxPaid,payments,received,partnerReal,platformReal,cash,receivables,workingEquity,accPartner,accEarned,support,accSupport,structure,platformIn,platformProfit,platformCashProfit,platformAccum:accPlatform,platformCash,partnerNet:q.partner-support,partnerEconomic,partnerBalance,accCommercial,accReal,accRealPartnerPlatform,partnerMargin:q.sales?q.partner/q.sales*100:0,yearGross:yearRevenue+q.sales});
+     rows.push({...q,month:m,margin,rate,ticket,demand,wins,blockedCash:demand-wins,aporte,capital,reserve,opening,taxPaid,payments,received,partnerReal,platformReal,cash,receivables,workingEquity,accPartner,accEarned,support,accSupport,structure,platformIn,platformCashProfit,platformProfit,platformAccum:accPlatform,platformCash,partnerNet:q.partner-support,partnerEconomic,partnerBalance,accCommercial,accReal,accRealPartnerPlatform,partnerMargin:q.sales?q.partner/q.sales*100:0});
    }
-   const y1=sum(rows.slice(0,12),'sales'),y2=sum(rows.slice(12),'sales');
-   if(path[1]==='simples'&&y1>4800000+.01)disqualify='Simples inelegível no ano 2 pelo faturamento do ano 1';
+   const frozenRate=Number.isFinite(minRate)?minRate:.04;
    const payback=rows.find(x=>x.partnerBalance>=-.005)?.month||null;
-   return {p,rows,m0,payback,capital,year1:rows.slice(0,12),last:rows[23],path,disqualify,annualSales:[y1,y2],annualTax:[sum(rows.slice(0,12),'tax'),sum(rows.slice(12),'tax')],netProfit:sum(rows,'net'),taxTotal:sum(rows,'tax')};
- }
- function calculate(p,s){
-   const paths=s.taxMode==='auto'?REGIMES.flatMap(r=>REGIMES.map(q=>[r,q])):s.taxMode==='simples'?REGIMES.map(q=>['simples',q]):[[s.taxMode,s.taxMode]];
-   const candidates=paths.map(path=>run(p,s,path));
-   let valid=candidates.filter(x=>!x.disqualify);
-   if(!valid.length){const fallback=run(p,s,['presumido','presumido']);fallback.warning='Simples solicitado inelegível: exibido Lucro Presumido estimativo.';valid=[fallback]}
-   valid.sort((a,b)=>b.netProfit-a.netProfit||a.taxTotal-b.taxTotal);
-   const chosen=valid[0];
-   chosen.comparison=(s.taxMode==='auto'?valid:candidates).map(x=>({path:x.path,valid:!x.disqualify,net:x.netProfit,tax:x.taxTotal,annualSales:x.annualSales,disqualify:x.disqualify})).sort((a,b)=>b.net-a.net);
-   return chosen;
+   return {p,rows,m0,payback,capital,year1:rows.slice(0,12),last:rows[23],frozenRate,frozenRateMonth:minRateMonth,frozenFallback:minRateMonth===null,annualSales:[sum(rows.slice(0,12),'sales'),sum(rows.slice(12),'sales')],annualTax:[sum(rows.slice(0,12),'tax'),sum(rows.slice(12),'tax')],netProfit:sum(rows,'net'),taxTotal:sum(rows,'tax')};
  }
  const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const el=id=>document.getElementById(id);
