@@ -106,15 +106,15 @@ const app=(function program(){
  const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
  const number=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
  const fmt=v=>money.format(v),pct=v=>number.format(v)+'%';
- const entry=BUDGET.reduce((s,x)=>s+x[1],0), monthly=BUDGET.reduce((s,x)=>s+x[2],0),target=entry+5*monthly;
+ const entry=0, monthly=BUDGET.reduce((s,x)=>s+x[2],0),target=5*monthly;
  const BRACKETS=[[180000,.04,0],[360000,.073,5940],[720000,.095,13860],[1800000,.107,22500],[3600000,.143,87300],[4800000,.19,378000]];
  const sum=(xs,k)=>xs.reduce((s,x)=>s+(x[k]||0),0);
  function taxRate(annual){if(annual<=0)return .04;const b=BRACKETS.find(x=>annual<=x[0])||BRACKETS[5];return Math.max(0,(annual*b[1]-b[2])/annual)}
  const TAX_NOTE='Carga tributária projetada, congelada a partir do M9 pela menor alíquota efetiva do Simples Nacional observada até o M8. Referência gerencial sujeita à revisão contábil e às mudanças tributárias previstas a partir de 2027.';
  function calculate(p,s){
-   let cash=0,capital=0,carry=0,accPartner=0,accEarned=0,accPlatform=-entry,platformCash=-entry,accSupport=0,accCommercial=0,accReal=0;
+   let cash=0,capital=0,carry=0,accPartner=0,accEarned=0,accPlatform=0,platformCash=0,accSupport=0,accCommercial=0,accReal=0;
    const delay=s.receive/30,rows=[],sameMonth=s.receiptTiming==='start';
-   const m0={month:0,support:0,structure:entry,platformIn:0,platformProfit:-entry,platformCashProfit:-entry,platformAccum:-entry,platformCash:-entry};
+   const m0={month:0,support:0,structure:0,platformIn:0,platformProfit:0,platformCashProfit:0,platformAccum:0,platformCash:0};
    let minRate=Infinity,minRateMonth=null;
    for(let m=1;m<=24;m++){
      const stage=m===1?0:m<=3?1:m<=6?2:3,margin=p.margins[stage],rate=p.rates[stage],ticket=m<=3?s.ticket1:s.ticket2;
@@ -127,6 +127,7 @@ const app=(function program(){
      const rbt12=m===1?0:m<=12?sum(rows,'sales')*12/(m-1):sum(rows.slice(-12),'sales');
      const priorYearRevenue=m>12?sum(rows.slice(0,12),'sales'):0,yearRevenue=sum(rows.slice(m<=12?0:12),'sales');
      const icmsOutside=priorYearRevenue>3600000+.01||yearRevenue>4320000+.01;
+     const structure=Math.max(0,monthly+(m>=s.extraMonth1?s.extraStructure1:0)+(m>=s.extraMonth2?s.extraStructure2:0));
      function order(n){
        const sales=n*ticket,cogs=sales*(1-margin/100),gross=sales-cogs,variable=sales*s.variable/100;
        let effectiveRate=0,tax=0,taxDescription='',taxBasis='';
@@ -145,17 +146,17 @@ const app=(function program(){
          taxDescription='Menor alíquota efetiva histórica simulada, congelada';
          taxBasis='Congelada M9–M24';
        }
-       const net=gross-variable-tax,platform=net*s.share/100,partner=net-platform;
-       return {sales,cogs,gross,variable,tax,net,platform,partner,effectiveRate,taxDescription,taxBasis,rbt12,yearGross:yearRevenue+sales};
+       const operatingNet=gross-variable-tax,net=operatingNet-structure,platform=net*s.share/100,partner=net-platform;
+       return {sales,cogs,gross,variable,tax,operatingNet,net,platform,partner,effectiveRate,taxDescription,taxBasis,rbt12,yearGross:yearRevenue+sales};
      }
-     let wins=demand;while(wins>0){const q=order(wins);if(cash-q.cogs-q.variable-q.tax>=reserve-.00001)break;wins--}
-     const q=order(wins),payments=q.cogs+q.variable+taxPaid;
+     let wins=demand;while(wins>0){const q=order(wins);if(cash-q.cogs-q.variable-q.tax-structure>=reserve-.00001)break;wins--}
+     const q=order(wins),payments=q.cogs+q.variable+taxPaid+structure;
      if(m<=8&&q.sales>0&&q.effectiveRate<minRate-1e-12){minRate=q.effectiveRate;minRateMonth=m}
-     cash-=q.cogs+q.variable;if(!sameMonth)cash+=received;
+     cash-=q.cogs+q.variable+structure;if(!sameMonth)cash+=received;
      const partnerReal=cohort?cohort.partner:0,platformReal=cohort?cohort.platform:0;
      accPartner+=partnerReal;accEarned+=q.partner;accCommercial+=q.net;accReal+=partnerReal+platformReal;
-     const support=0,structure=Math.max(0,monthly+(m>=s.extraMonth1?s.extraStructure1:0)+(m>=s.extraMonth2?s.extraStructure2:0));accSupport+=support;
-     const platformIn=support+platformReal,platformProfit=support+q.platform-structure,platformCashProfit=platformIn-structure;
+     const support=0;accSupport+=support;
+     const platformIn=support+platformReal,platformProfit=support+q.platform,platformCashProfit=platformIn;
      accPlatform+=platformProfit;platformCash+=platformCashProfit;
      const receivables=sum(rows.filter(x=>x.month+delay>m),'sales')+q.sales,workingEquity=cash+receivables-q.tax;
      const partnerEconomic=accEarned,partnerBalance=accPartner,accRealPartnerPlatform=accReal-accPartner;
@@ -195,13 +196,13 @@ const app=(function program(){
  function retainedPanel(z){
    const x=at(z);
    return '<div class="economic-split">'+
-    '<div class="economic-tile"><span>Lucro comercial acumulado · '+esc(z.p.name)+'</span><strong>'+fmt(sum(periodRows(z),'net'))+'</strong><em>Base comercial; sem dupla contagem</em></div>'+
+    '<div class="economic-tile"><span>Resultado líquido acumulado · '+esc(z.p.name)+'</span><strong>'+fmt(sum(periodRows(z),'net'))+'</strong><em>Após despesas gerais; sem dupla contagem</em></div>'+
     '<div class="economic-tile retained"><span>Participações econômicas reinvestidas</span><strong>'+fmt(x.accReal)+'</strong><em>Investidores + REVIZI; valores realizados já contidos no giro</em></div>'+
     '<div class="economic-tile"><span>Caixa operacional conjunto</span><strong>'+fmt(x.cash)+'</strong><em>Não corresponde a caixa livre de uma das partes</em></div></div>'
  }
  function dre(){
    const descriptors=[
-    ['Licitações conquistadas','wins',1,'count'],['Faturamento bruto','sales',1],['(-) Mercadorias','cogs',-1],['Lucro bruto','gross',1,'total'],['(-) Tributos estimados','tax',-1],['Carga tributária efetiva estimada','taxRatio',1,'percent'],['(-) Logística e custos diretos','variable',-1],['Lucro líquido comercial distribuível','net',1,'total'],['Margem líquida comercial','ratio',1,'percent']];
+    ['Licitações conquistadas','wins',1,'count'],['Faturamento bruto','sales',1],['(-) Mercadorias','cogs',-1],['Lucro bruto','gross',1,'total'],['(-) Tributos estimados','tax',-1],['Carga tributária efetiva estimada','taxRatio',1,'percent'],['(-) Logística e custos diretos','variable',-1],['Resultado antes das despesas gerais','operatingNet',1,'total'],['(-) Despesas gerais da operação','structure',-1],['Resultado líquido distribuível (50/50)','net',1,'total'],['Margem líquida após despesas gerais','ratio',1,'percent']];
    function value(z,key){const rr=periodRows(z);if(key==='ratio')return sum(rr,'sales')?sum(rr,'net')/sum(rr,'sales')*100:0;if(key==='taxRatio')return sum(rr,'sales')?sum(rr,'tax')/sum(rr,'sales')*100:0;return sum(rr,key)}
    return '<div class="table-scroll"><table class="dre-table"><thead><tr><th>Demonstrativo · '+horizon+' meses</th>'+data.map((z,i)=>'<th>'+(i+1)+' · '+esc(z.p.name)+'</th>').join('')+'</tr></thead><tbody>'+descriptors.map(([label,key,sign,style])=>'<tr class="'+(['total','final'].includes(style)?style:'')+'"><td>'+esc(label)+'</td>'+data.map(z=>{const v=value(z,key)*sign;return '<td class="'+(v<0?'neg':'')+'">'+esc(style==='count'?number.format(v):style==='percent'?pct(v):fmt(v))+'</td>'}).join('')+'</tr>').join('')+'</tbody></table></div>'
  }
@@ -209,7 +210,7 @@ const app=(function program(){
  function withM0(rows,zero){return year===1?[zero,...rows]:rows}
  function render(){
   data=PRESETS.map(p=>calculate(p,settings));
-  const z=data[scenarioIndex],rr=z.rows.slice((year-1)*12,year*12),plan=capPlan(),last=at(z),cost=entry+sum(periodRows(z),'structure');
+  const z=data[scenarioIndex],rr=z.rows.slice((year-1)*12,year*12),plan=capPlan(),last=at(z),cost=sum(periodRows(z),'structure');
   const info='<p class="info-caption"><strong>Informativo — fora do cálculo:</strong> participação comercial já recebida e reinvestida; não somar novamente ao resultado.</p>';
   const note='<p class="note"><strong>Nota tributária.</strong> '+esc(TAX_NOTE)+'</p>';
   const future='<p class="note">Os aportes são capital investido agregado por mês e valor. A futura individualização por investidor e operação dependerá de regras de alocação específicas.</p>';
@@ -217,29 +218,29 @@ const app=(function program(){
   el('tab-partner').textContent='Investidores — 50%';el('tab-platform').textContent='REVIZI — 50%';
   el('capital-strip').innerHTML='<div class="capitalstrip">'+plan.map(([m,v],i)=>band('Capital investido '+(i+1)+' · '+(i===0?'M1':v?'M'+m:'não previsto'),fmt(v))).join('')+band('Capital total programado',fmt(plan.reduce((a,x)=>a+x[1],0)))+'</div>';
   el('general').innerHTML=[
-    '<div class="kpi-grid">'+kpi('Investidores','50%','Participação no lucro comercial')+kpi('REVIZI','50%','Gestão e estrutura próprias')+kpi('Capital investido',fmt(last.capital),'Operações comerciais')+kpi('Estrutura REVIZI',fmt(cost),'Acumulada até M'+horizon)+'</div>',
-    section('Distribuição comercial','A receita deduz mercadorias, tributação, logística e custos diretos antes do rateio 50% / 50%. Implantação, equipe, tecnologia, sistema proprietário, gestão, inovação e inteligência são de responsabilidade exclusiva da REVIZI.',blockTable(['Destinação','Investidores','REVIZI'],[['Lucro comercial líquido','50%','50%'],['Implantação e estrutura (premissa provisória)','0%','100%']],'dre-table')),
-    section('Posição econômica reinvestida · '+z.p.name,'Informativo não integrante das somas.',retainedPanel(z)),
-    section('DRE comercial · dois cenários','Antes do rateio; estrutura REVIZI demonstrada na aba própria.',dre()+note),
-    section('Evolução comercial · '+z.p.name,'Vitórias condicionadas ao caixa disponível.',blockTable(['Mês','Vitórias','Receita','Lucro comercial','Margem líquida'],withM0(rr.map(x=>['M'+x.month,x.wins,fmt(x.sales),fmt(x.net),pct(x.sales?100*x.net/x.sales:0)]),['M0',0,fmt(0),fmt(0),'—']))),
-    section('Fluxo financeiro operacional · '+z.p.name,'Janelas sem operação e execução parcial.',blockTable(['Mês','Status operação','Potenciais','Executadas','Bloqueadas caixa','Caixa pré-compras','Capital investido','Pagamentos','Recebimentos','Contas a receber','Caixa final','Participações retidas'],withM0(rr.map(x=>['M'+x.month,x.demand>0&&x.wins===0?'SEM OPERAÇÃO':x.wins<x.demand?'PARCIAL':'INTEGRAL',x.demand,x.wins,x.blockedCash,fmt(Math.max(0,x.opening+x.aporte-x.taxPaid+(settings.receiptTiming==='start'?x.received:0)-x.reserve)),fmt(x.aporte),fmt(x.payments),fmt(x.received),fmt(x.receivables),fmt(x.cash),fmt(x.accReal)]),['M0','SEM OPERAÇÃO',0,0,0,fmt(0),fmt(0),fmt(0),fmt(0),fmt(0),fmt(0),fmt(0)]))+info),
+    '<div class="kpi-grid">'+kpi('Investidores','50%','Participação no lucro comercial')+kpi('REVIZI','50%','Resultado após despesas gerais')+kpi('Capital investido',fmt(last.capital),'Operações comerciais')+kpi('Despesas gerais',fmt(cost),'Acumuladas até M'+horizon)+'</div>',
+    section('Distribuição do resultado','Sem implantação. Mercadorias, tributos, logística e despesas gerais mensais são deduzidos na DRE antes do rateio 50% / 50%.',blockTable(['Destinação','Investidores','REVIZI'],[['Resultado líquido após despesas gerais','50%','50%'],['Despesas gerais','Deduzidas antes do rateio','Deduzidas antes do rateio']],'dre-table')),
+    section('Posição econômica reinvestida · '+z.p.name,'Resultado apresentado após despesas gerais; informativo não integrante das somas.',retainedPanel(z)),
+    section('DRE operacional · dois cenários','Despesas gerais já deduzidas antes da divisão dos resultados.',dre()+note),
+    section('Evolução comercial · '+z.p.name,'Vitórias condicionadas ao caixa disponível e ao custeio das despesas gerais.',blockTable(['Mês','Vitórias','Receita','Lucro líquido após despesas gerais','Margem líquida'],withM0(rr.map(x=>['M'+x.month,x.wins,fmt(x.sales),fmt(x.net),pct(x.sales?100*x.net/x.sales:0)]),['M0',0,fmt(0),fmt(0),'—']))),
+    section('Fluxo financeiro operacional · '+z.p.name,'Pagamentos incluem despesas gerais mensais; janelas sem operação e execução parcial.',blockTable(['Mês','Status operação','Potenciais','Executadas','Bloqueadas caixa','Caixa pré-compras','Capital investido','Pagamentos','Recebimentos','Contas a receber','Caixa final','Participações retidas'],withM0(rr.map(x=>['M'+x.month,x.demand>0&&x.wins===0?'SEM OPERAÇÃO':x.wins<x.demand?'PARCIAL':'INTEGRAL',x.demand,x.wins,x.blockedCash,fmt(Math.max(0,x.opening+x.aporte-x.taxPaid+(settings.receiptTiming==='start'?x.received:0)-x.reserve)),fmt(x.aporte),fmt(x.payments),fmt(x.received),fmt(x.receivables),fmt(x.cash),fmt(x.accReal)]),['M0','SEM OPERAÇÃO',0,0,0,fmt(0),fmt(0),fmt(0),fmt(0),fmt(0),fmt(0),fmt(0)]))+info),
     section('Janelas de operação · '+z.p.name,'Meses sem execução e limitações de caixa.',blockTable(['Indicador','Resultado'],[['Meses sem operação',z.rows.slice(0,horizon).filter(x=>x.demand>0&&x.wins===0).map(x=>'M'+x.month).join(', ')||'Nenhum'],['Meses com operação parcial',z.rows.slice(0,horizon).filter(x=>x.wins>0&&x.wins<x.demand).map(x=>'M'+x.month).join(', ')||'Nenhum']],'dre-table')),
-    section('Posição financeira operacional · '+z.p.name,'Patrimônio da operação separado das despesas estruturais.',blockTable(['Indicador','Valor'],[['Capital investido',fmt(last.capital)],['Caixa final',fmt(last.cash)],['Contas a receber',fmt(last.receivables)],['(-) Tributos a pagar',fmt(-last.tax)],['Patrimônio operacional estimado',fmt(last.workingEquity)],['Participações reinvestidas (informativo)',fmt(last.accReal)]],'dre-table')),
+    section('Posição financeira operacional · '+z.p.name,'Caixa operacional já contempla os pagamentos das despesas gerais.',blockTable(['Indicador','Valor'],[['Capital investido',fmt(last.capital)],['Caixa final',fmt(last.cash)],['Contas a receber',fmt(last.receivables)],['(-) Tributos a pagar',fmt(-last.tax)],['Patrimônio operacional estimado',fmt(last.workingEquity)],['Participações reinvestidas (informativo)',fmt(last.accReal)]],'dre-table')),
     section('Referência tributária congelada · dois cenários','Menor alíquota histórica do Simples até M8, aplicada de M9 a M24.',cmp([['Alíquota M9–M24',v=>pct(v.frozenRate*100)],['Mês de referência',v=>v.frozenRateMonth?'M'+v.frozenRateMonth:'Sem faturamento até M8'],['Tributos projetados',v=>fmt(sum(periodRows(v),'tax'))]])+note),
     section('Premissas progressivas','Taxa potencial de vitória / margem bruta.',blockTable(['Cenário','M1','M2–M3','M4–M6','M7–M24'],PRESETS.map((p,i)=>[(i+1)+' · '+p.name,...p.rates.map((v,j)=>pct(v)+' / '+pct(p.margins[j]))]),'dre-table')),future
   ].join('');
   el('partner').innerHTML=[
-    '<div class="kpi-grid">'+kpi('Participação investidores','50%','Lucro comercial líquido')+kpi('Capital investido',fmt(last.capital),'Principal distinto do lucro')+kpi('Participação apurada',fmt(last.accEarned),'Por competência')+kpi('Participação realizada',fmt(last.accPartner),'Reinvestida')+'</div>',
-    section('Resultado dos investidores · dois cenários','Neste cenário provisório, a estrutura é custeada pela REVIZI; critério sujeito à definição da organização jurídica.',cmp([['Capital investido (principal)',v=>fmt(at(v).capital)],['Participação apurada',v=>fmt(at(v).accEarned)],['Participação realizada',v=>fmt(at(v).accPartner)],['Participação não recebida',v=>fmt(at(v).accEarned-at(v).accPartner)],['Retorno realizado sobre capital investido',v=>pct(at(v).capital?100*at(v).accPartner/at(v).capital:0)],['Participação reinvestida acumulada',v=>fmt(at(v).accPartner)]])+info),
-    section('Evolução mensal investidores · '+z.p.name,'50% do lucro comercial, sem custos estruturais.',blockTable(['Mês','Capital investido mês','Capital acumulado','Participação apurada','Participação realizada','Retorno acumulado (%)','Participação reinvestida acumulada'],withM0(rr.map(x=>['M'+x.month,fmt(x.aporte),fmt(x.capital),fmt(x.partner),fmt(x.partnerReal),pct(x.capital?100*x.accPartner/x.capital:0),fmt(x.accPartner)]),['M0',fmt(0),fmt(0),fmt(0),fmt(0),'—',fmt(0)]))+info),
+    '<div class="kpi-grid">'+kpi('Participação investidores','50%','Resultado após despesas gerais')+kpi('Capital investido',fmt(last.capital),'Principal distinto do lucro')+kpi('Participação apurada',fmt(last.accEarned),'Por competência')+kpi('Participação realizada',fmt(last.accPartner),'Reinvestida')+'</div>',
+    section('Resultado dos investidores · dois cenários','Participação de 50% no resultado líquido após despesas gerais da operação.',cmp([['Capital investido (principal)',v=>fmt(at(v).capital)],['Participação apurada',v=>fmt(at(v).accEarned)],['Participação realizada',v=>fmt(at(v).accPartner)],['Participação não recebida',v=>fmt(at(v).accEarned-at(v).accPartner)],['Retorno realizado sobre capital investido',v=>pct(at(v).capital?100*at(v).accPartner/at(v).capital:0)],['Participação reinvestida acumulada',v=>fmt(at(v).accPartner)]])+info),
+    section('Evolução mensal investidores · '+z.p.name,'50% do resultado já líquido das despesas gerais.',blockTable(['Mês','Capital investido mês','Capital acumulado','Participação apurada','Participação realizada','Retorno acumulado (%)','Participação reinvestida acumulada'],withM0(rr.map(x=>['M'+x.month,fmt(x.aporte),fmt(x.capital),fmt(x.partner),fmt(x.partnerReal),pct(x.capital?100*x.accPartner/x.capital:0),fmt(x.accPartner)]),['M0',fmt(0),fmt(0),fmt(0),fmt(0),'—',fmt(0)]))+info),
     section('Aportes de capital investido','Datas e valores dos aportes agregados.',blockTable(['Aporte','Mês','Valor'],plan.map(([m,v],i)=>['Investimento '+(i+1),'M'+m,fmt(v)]),'dre-table')),future
   ].join('');
   el('platform').innerHTML=[
-    '<div class="kpi-grid">'+kpi('Participação REVIZI','50%','Lucro comercial líquido')+kpi('Implantação',fmt(entry),'M0, custo próprio')+kpi('Estrutura mensal base',fmt(monthly),'Ajuste opcional')+kpi('Custos próprios acumulados',fmt(cost),'Até M'+horizon)+'</div>',
-    section('Resultado líquido REVIZI · dois cenários','Gestão, operação, pessoal, tecnologia, sistema proprietário, desenvolvimento e inteligência custeados pela REVIZI.',cmp([['Participação comercial apurada',v=>fmt(sum(periodRows(v),'platform'))],['(-) Implantação M0',v=>fmt(-entry)],['(-) Estrutura mensal acumulada',v=>fmt(-sum(periodRows(v),'structure'))],['Resultado líquido por competência',v=>signed(at(v).platformAccum)],['Participação comercial realizada',v=>fmt(at(v).accRealPartnerPlatform)],['Resultado líquido realizado após estrutura',v=>signed(at(v).platformCash)],['Participação reinvestida acumulada',v=>fmt(at(v).accRealPartnerPlatform)]])+info),
-    section('Evolução mensal REVIZI · '+z.p.name,'Estrutura atribuída à REVIZI neste cenário provisório.',blockTable(['Mês','Participação apurada','Participação realizada','Custo estrutura','Resultado realizado mês','Resultado realizado acumulado','Participação reinvestida acumulada'],withM0(rr.map(x=>['M'+x.month,fmt(x.platform),fmt(x.platformReal),fmt(x.structure),signed(x.platformCashProfit),signed(x.platformCash),fmt(x.accRealPartnerPlatform)]),['M0',fmt(0),fmt(0),fmt(entry),signed(-entry),signed(-entry),fmt(0)]))+info),
-    section('Adequação opcional da estrutura','O valor permanece estável salvo alteração expressa nas premissas.',blockTable(['Mês','Despesa base','Ajuste configurado','Despesa efetiva'],rr.map(x=>['M'+x.month,fmt(monthly),signed(x.structure-monthly),fmt(x.structure)]),'dre-table')),
-    '<p class="note">Os resultados realizados não são caixa livre, pois as participações comerciais permanecem reinvestidas. Nesta hipótese gerencial, a REVIZI cobre sua estrutura fora dos recursos operacionais dos investidores; a estrutura jurídica poderá alterar esse tratamento.</p>'
+    '<div class="kpi-grid">'+kpi('Participação REVIZI','50%','Resultado após despesas gerais')+kpi('Implantação',fmt(0),'Não considerada')+kpi('Despesas gerais mensais',fmt(monthly),'Deduzidas antes do rateio')+kpi('Despesas gerais acumuladas',fmt(cost),'Até M'+horizon)+'</div>',
+    section('Resultado REVIZI · dois cenários','A metade da REVIZI é calculada depois da dedução das despesas gerais na DRE; não há nova cobrança desses custos.',cmp([['Participação de 50% apurada',v=>fmt(sum(periodRows(v),'platform'))],['Participação acumulada por competência',v=>signed(at(v).platformAccum)],['Participação realizada (relativa a contratos recebidos)',v=>fmt(at(v).accRealPartnerPlatform)],['Participação realizada acumulada',v=>signed(at(v).platformCash)],['Participação reinvestida acumulada',v=>fmt(at(v).accRealPartnerPlatform)]])+info),
+    section('Evolução mensal REVIZI · '+z.p.name,'Participação da REVIZI sem dedução dupla das despesas gerais.',blockTable(['Mês','Participação apurada','Participação realizada','Despesas gerais (já deduzidas na DRE)','Participação realizada mês','Participação realizada acumulada','Participação reinvestida acumulada'],withM0(rr.map(x=>['M'+x.month,fmt(x.platform),fmt(x.platformReal),fmt(x.structure),signed(x.platformCashProfit),signed(x.platformCash),fmt(x.accRealPartnerPlatform)]),['M0',fmt(0),fmt(0),fmt(0),fmt(0),fmt(0),fmt(0)]))+info),
+    section('Adequação opcional das despesas gerais','O valor mensal é deduzido integralmente antes do rateio, salvo alteração expressa nas premissas.',blockTable(['Mês','Despesa base','Ajuste configurado','Despesa efetiva'],rr.map(x=>['M'+x.month,fmt(monthly),signed(x.structure-monthly),fmt(x.structure)]),'dre-table')),
+    '<p class="note">As participações permanecem no caixa operacional para reinvestimento. Despesas gerais são pagas pelo caixa operacional e reduzem igualmente a base distribuível de ambas as partes. O tratamento contábil e tributário definitivo dependerá do CNPJ centralizador.</p>'
   ].join('');
  }
  function setTab(t){currentTab=t;for(const id of ['general','partner','platform']){el(id).hidden=id!==t;el('tab-'+id).setAttribute('aria-selected',String(id===t));el('tab-'+id).className='button '+(id===t?'primary':'')}}
@@ -258,23 +259,23 @@ const app=(function program(){
      ['Custo mercadorias',x=>x.cogs??0],['Tributos estimados',x=>x.tax??0],
      ['RBT12 referencial M1–M8',x=>x.rbt12??0],
      ['Receita no exercício',x=>x.yearGross??0],['Custos diretos',x=>x.variable??0],
-     ['Lucro comercial',x=>x.net??0],['Capital investido no mês',x=>x.aporte??0],
+     ['Resultado operacional antes despesas gerais',x=>x.operatingNet??0],['Resultado líquido após despesas gerais',x=>x.net??0],['Capital investido no mês',x=>x.aporte??0],
      ['Capital investido acumulado',x=>x.capital??0],['Caixa inicial',x=>x.opening??0],
      ['Pagamentos operacionais',x=>x.payments??0],['Recebimentos',x=>x.received??0],
      ['Contas a receber',x=>x.receivables??0],['Caixa final',x=>x.cash??0],
      ['Tributos a pagar',x=>x.tax??0],
      ['Patrimônio operacional estimado',x=>x.workingEquity??0],
      ['Participação investidores por competência',x=>x.partner??0],
-     ['Custeio estrutural pelos investidores (zero)',x=>x.support??0],
+     ['Despesas gerais deduzidas antes do rateio',x=>x.structure??0],
      ['Participação investidores no mês',x=>x.partnerNet??0],
      ['Participação investidores acumulada por competência',x=>x.partnerEconomic??0],
      ['Participação investidores realizada',x=>x.partnerReal??0],
      ['Participação investidores reinvestida acumulada',x=>x.accPartner??0],
      ['Participação investidores realizada acumulada',x=>x.partnerBalance??0],
-     ['Participação REVIZI competência',x=>x.platform??0],
+     ['Participação REVIZI competência (após despesas gerais)',x=>x.platform??0],
      ['Participação REVIZI recebida',x=>x.platformReal??0],
      ['Custeio externo da REVIZI (zero)',x=>x.support??0],
-     ['Custo estrutura REVIZI',x=>x.structure??0],
+     ['Despesas gerais operacionais',x=>x.structure??0],
      ['Resultado REVIZI por competência no mês',x=>x.platformProfit??0],
      ['Resultado REVIZI realizado no mês',x=>x.platformCashProfit??0],
      ['Resultado REVIZI realizado acumulado',x=>x.platformCash??0],
@@ -285,7 +286,7 @@ const app=(function program(){
    ];
    const out=[fields.map(([label])=>label)];
    for(const z of data){
-     const zero={month:0,support:0,structure:entry,partnerNet:0,partnerEconomic:0,partnerBalance:0,platformProfit:-entry,platformCashProfit:-entry,platformCash:-entry};
+     const zero={month:0,support:0,structure:0,partnerNet:0,partnerEconomic:0,partnerBalance:0,platformProfit:0,platformCashProfit:0,platformCash:0};
      for(const x of [zero,...z.rows])out.push(fields.map(([,fn])=>fn(x,z)));
    }
    return out;
@@ -295,7 +296,7 @@ const app=(function program(){
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='REVIZI_Investidores_Estrategicos_24_meses.csv';a.click();URL.revokeObjectURL(a.href);
  }
  function init(){
-   el('budget').innerHTML=table(['Despesa','M0','M1–M24 / mês'],[...BUDGET.map(x=>[x[0],fmt(x[1]),fmt(x[2])]),['TOTAL',fmt(entry),fmt(monthly)]])+'<p class="note">Valores de referência mantidos. Ajustes de estrutura são opcionais e, nesta hipótese gerencial, afetam a apuração da REVIZI; revisar após definir o CNPJ centralizador.</p>';
+   el('budget').innerHTML=table(['Despesa geral','M1–M24 / mês'],[...BUDGET.filter(x=>x[2]>0).map(x=>[x[0],fmt(x[2])]),['TOTAL',fmt(monthly)]])+'<p class="note">Despesas mensais deduzidas na DRE antes do rateio 50/50. Despesas de implantação e aquisição inicial não integram este cenário. Validar contas, provisões e tributação conforme o CNPJ responsável.</p>';
    for(const d of CONTROLS){
     const id=d[0],holder=el(id.startsWith('giro')?'rounds':id.startsWith('extra')?'structure-adjustments':'fields');
     holder.insertAdjacentHTML('beforeend','<div class="field"><div class="fieldhead"><label for="'+id+'">'+esc(d[1])+'</label><span class="out" id="o-'+id+'">'+disp(d,settings[id])+'</span></div><input type="range" id="'+id+'" min="'+d[2]+'" max="'+d[3]+'" step="'+d[4]+'" value="'+settings[id]+'"></div>');
